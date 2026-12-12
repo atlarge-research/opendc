@@ -32,7 +32,14 @@ public class HostFailureTracker(
     private fun flushSliceUpTo(now: Long) {
         val prev = lastUpdate ?: return
         if (now > prev && activeHostIds.isNotEmpty()) {
-            slices.addLast(Slice(prev, now, activeHostIds.size))
+            val n = activeHostIds.size
+            val last = slices.peekLast()
+            if (last != null && last.end == prev && last.activeHosts == n) {
+                slices.removeLast()
+                slices.addLast(Slice(last.start, now, n))
+            } else {
+                slices.addLast(Slice(prev, now, n))
+            }
         }
     }
 
@@ -48,13 +55,13 @@ public class HostFailureTracker(
         val failures = failureTimestamps.count { it > cutoff }
 
         var hostUpTime = 0.0
-        for ((start, end, activeHosts) in slices) {
-            if (end <= cutoff || start >= now) continue
+        val it = slices.descendingIterator()
+        while (it.hasNext()) {
+            val (start, end, n) = it.next()
+            if (end <= cutoff) break
             val s = maxOf(start, cutoff)
             val e = minOf(end, now)
-            if (e > s && activeHosts > 0) {
-                hostUpTime += (e - s).toDouble() * activeHosts
-            }
+            if (e > s) hostUpTime += (e - s).toDouble() * n
         }
 
         val lambdaPerHost = (failures.toDouble() + 1.0) / maxOf(1.0, hostUpTime + priorMtbf)

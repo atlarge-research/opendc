@@ -72,12 +72,12 @@ public enum class AdaptiveModel {
 @Serializable
 @SerialName("adaptive")
 public data class AdaptiveCheckpointSpec(
-    public val model: AdaptiveModel = AdaptiveModel.DALY,
+    public val model: AdaptiveModel = AdaptiveModel.YOUNG,
     public val duration: TimeDelta = TimeDelta.ofMin(5),
-    public val windowSize: TimeDelta = TimeDelta.ofDays(1),
+    public val windowSize: TimeDelta = TimeDelta.ofHours(12),
     public val priorMtbf: TimeDelta = TimeDelta.ofHours(6),
     public val minInterval: TimeDelta = TimeDelta.ofMin(1),
-    public val maxInterval: TimeDelta = TimeDelta.ofHours(6),
+    public val maxInterval: TimeDelta = TimeDelta.ofHours(12),
 ) : CheckpointModelSpec {
     override fun validate(): List<ValidationIssue> =
         buildList {

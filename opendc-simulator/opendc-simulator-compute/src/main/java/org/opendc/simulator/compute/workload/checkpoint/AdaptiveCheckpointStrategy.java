@@ -87,13 +87,19 @@ public class AdaptiveCheckpointStrategy implements CheckpointStrategy {
     private double daly(long now) {
         double mtbf = estimatedMtbf(now);
         double delta = checkpointDuration;
-        double interval = Math.sqrt(2.0 * mtbf * delta) - delta;
+
+        double interval;
+        if (delta < 2.0 * mtbf) {
+            double ratio = delta / (2.0 * mtbf);
+            interval = Math.sqrt(2.0 * mtbf * delta) * (1 + Math.sqrt(ratio) / 3.0 + ratio / 9.0) - delta;
+        } else {
+            interval = mtbf;
+        }
+
         return Math.min(maxInterval, Math.max(minInterval, interval));
     }
 
     private double estimatedMtbf(long now) {
-        double hostMtbf = failureTracker.estimatedMtbf(now, windowSize, priorMtbf);
-        // TODO: divide by number of hosts using this task (how can we get this value)
-        return hostMtbf;
+        return failureTracker.estimatedMtbf(now, windowSize, priorMtbf);
     }
 }
