@@ -5,7 +5,7 @@ import org.opendc.simulator.compute.infrastructure.SimHost
 import java.util.ArrayDeque
 
 public class HostFailureTracker(
-    private val maxWindowSize: Long = TimeDelta.ofDays(2).toMsLong(),
+    private val maxWindowSize: Long = TimeDelta.ofDays(7).toMsLong(),
 ) {
     private data class Slice(val start: Long, val end: Long, val activeHosts: Int)
 
