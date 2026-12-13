@@ -86,5 +86,12 @@ public data class AdaptiveCheckpointSpec(
             if (priorMtbf.value <= 0.0) add(ValidationIssue("priorMtbf", "must be greater than zero"))
             if (minInterval.value <= 0.0) add(ValidationIssue("minInterval", "must be greater than zero"))
             if (maxInterval.value <= 0.0) add(ValidationIssue("maxInterval", "must be greater than zero"))
+
+            // If necessary it can be incremented in HostFailureTracker
+            if (windowSize.toMsLong() > TimeDelta.ofDays(7).toMsLong())
+                add(ValidationIssue("windowSize", "must be <= 7 days (tracker limit)"))
+
+            if (minInterval.toMsLong() > maxInterval.toMsLong())
+                add(ValidationIssue("minInterval", "must be <= maxInterval"))
         }
 }

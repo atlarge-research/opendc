@@ -52,7 +52,9 @@ public class HostFailureTracker(
         val ws = windowSize.coerceIn(1L, maxWindowSize)
         val cutoff = now - ws
 
-        val failures = failureTimestamps.count { it > cutoff }
+        var failures = 0
+        val ft = failureTimestamps.descendingIterator()
+        while (ft.hasNext() && ft.next() > cutoff) failures++
 
         var hostUpTime = 0.0
         val it = slices.descendingIterator()
