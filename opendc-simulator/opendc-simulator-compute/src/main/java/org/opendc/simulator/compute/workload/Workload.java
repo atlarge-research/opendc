@@ -25,6 +25,7 @@ package org.opendc.simulator.compute.workload;
 import java.util.List;
 import java.util.function.Consumer;
 import org.opendc.simulator.compute.machine.SimMachine;
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy;
 import org.opendc.simulator.flow.graph.FlowSupplier;
 
 /**
@@ -33,11 +34,7 @@ import org.opendc.simulator.flow.graph.FlowSupplier;
  */
 public interface Workload {
 
-    long checkpointInterval();
-
-    long checkpointDuration();
-
-    double checkpointIntervalScaling();
+    CheckpointStrategy checkpointStrategy();
 
     long failureDelay();
 

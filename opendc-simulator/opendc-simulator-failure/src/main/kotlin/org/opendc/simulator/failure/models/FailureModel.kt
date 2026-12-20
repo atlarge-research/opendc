@@ -28,6 +28,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.opendc.simulator.compute.infrastructure.SimHost
 import org.opendc.simulator.compute.service.ComputeService
+import org.opendc.simulator.compute.service.HostFailureTracker
 import org.opendc.simulator.failure.hostfault.HostFault
 import org.opendc.simulator.failure.hostfault.StartStopHostFault
 import org.opendc.simulator.failure.victimselector.StochasticVictimSelector
@@ -40,6 +41,7 @@ import kotlin.coroutines.CoroutineContext
  */
 public abstract class FailureModel(
     context: CoroutineContext,
+    failureTracker: HostFailureTracker,
     protected val clock: InstantSource,
     protected val service: ComputeService,
     protected val random: RandomGenerator,
@@ -47,7 +49,7 @@ public abstract class FailureModel(
     protected val scope: CoroutineScope = CoroutineScope(context + Job())
 
     // TODO: could at some point be extended to different types of faults
-    protected val fault: HostFault = StartStopHostFault(service)
+    protected val fault: HostFault = StartStopHostFault(service, failureTracker)
 
     // TODO: could at some point be extended to different types of victim selectors
     protected val victimSelector: StochasticVictimSelector = StochasticVictimSelector(random)

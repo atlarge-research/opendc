@@ -24,6 +24,7 @@ package org.opendc.simulator.failure.models
 
 import kotlinx.coroutines.delay
 import org.opendc.simulator.compute.service.ComputeService
+import org.opendc.simulator.compute.service.HostFailureTracker
 import java.time.InstantSource
 import java.util.random.RandomGenerator
 import kotlin.coroutines.CoroutineContext
@@ -40,12 +41,13 @@ import kotlin.coroutines.CoroutineContext
  */
 public class TraceBasedFailureModel(
     context: CoroutineContext,
+    failureTracker: HostFailureTracker,
     clock: InstantSource,
     service: ComputeService,
     random: RandomGenerator,
     private val failures: List<Failure>,
     private val repeat: Boolean = true,
-) : FailureModel(context, clock, service, random) {
+) : FailureModel(context, failureTracker, clock, service, random) {
     override suspend fun runInjector() {
         // Repeating an empty list would loop forever without suspending, stalling the simulation
         if (failures.isEmpty()) {
@@ -58,7 +60,7 @@ public class TraceBasedFailureModel(
 
                 val victims = victimSelector.select(hosts, failure.failureIntensity)
 
-                fault.apply(victims, failure.failureDuration)
+                fault.apply(victims, clock.millis(), failure.failureDuration)
             }
         } while (repeat)
     }

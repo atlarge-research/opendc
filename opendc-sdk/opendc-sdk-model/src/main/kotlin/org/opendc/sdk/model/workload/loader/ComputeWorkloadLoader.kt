@@ -28,6 +28,7 @@ import org.opendc.common.units.Frequency
 import org.opendc.common.units.TimeDelta
 import org.opendc.common.units.Timestamp
 import org.opendc.simulator.compute.task.SimTask
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy
 import org.opendc.simulator.compute.workload.trace.TraceWorkload
 import org.opendc.simulator.compute.workload.trace.scaling.NoDelayScaling
 import org.opendc.simulator.compute.workload.trace.scaling.ScalingPolicy
@@ -62,9 +63,7 @@ import kotlin.math.roundToInt
 public class ComputeWorkloadLoader(
     private val pathToFile: File,
     private val submissionTime: String? = null,
-    private val checkpointInterval: TimeDelta = TimeDelta.zero,
-    private val checkpointDuration: TimeDelta = TimeDelta.zero,
-    private val checkpointIntervalScaling: Double = 1.0,
+    private val checkpointStrategy: CheckpointStrategy?,
     private val scalingPolicy: ScalingPolicy = NoDelayScaling(),
     private val deferAll: Boolean = false,
 ) : WorkloadLoader(submissionTime) {
@@ -110,7 +109,7 @@ public class ComputeWorkloadLoader(
                 val builder =
                     fragments.computeIfAbsent(
                         id,
-                    ) { Builder(checkpointInterval, checkpointDuration, checkpointIntervalScaling, scalingPolicy, id) }
+                    ) { Builder(checkpointStrategy, scalingPolicy, id) }
                 builder.add(durationMs, cpuUsage, gpuUsage, gpuMemory)
             }
 
@@ -240,9 +239,7 @@ public class ComputeWorkloadLoader(
      *
      */
     private class Builder(
-        checkpointInterval: TimeDelta,
-        checkpointDuration: TimeDelta,
-        checkpointIntervalScaling: Double,
+        checkpointStrategy: CheckpointStrategy?,
         scalingPolicy: ScalingPolicy,
         taskId: Int,
     ) {
@@ -251,9 +248,7 @@ public class ComputeWorkloadLoader(
          */
         private val builder =
             TraceWorkload.builder(
-                checkpointInterval.toMsLong(),
-                checkpointDuration.toMsLong(),
-                checkpointIntervalScaling,
+                checkpointStrategy,
                 scalingPolicy,
                 taskId,
             )

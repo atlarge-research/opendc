@@ -37,6 +37,7 @@ public abstract class HostFault(
      */
     public abstract suspend fun apply(
         victims: List<SimHost>,
+        now: Long,
         faultDuration: TimeDelta,
     )
 }

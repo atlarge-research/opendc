@@ -32,6 +32,7 @@ import org.opendc.common.units.DataSize
 import org.opendc.common.units.Frequency
 import org.opendc.common.units.TimeDelta
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.failure.ConstantDistributionSpec
 import org.opendc.sdk.model.failure.CustomFailureSpec
 import org.opendc.sdk.model.failure.FailureSpec
@@ -459,7 +460,7 @@ class FailuresAndCheckpointingTest {
      */
     @Test @Disabled
     fun `a failure during a snapshot falls back to the previous snapshot`() {
-        val checkpointModel = CheckpointModelSpec(interval = TimeDelta.ofMin(1), duration = TimeDelta.ofSec(50))
+        val checkpointModel = StaticCheckpointSpec(interval = TimeDelta.ofMin(1), duration = TimeDelta.ofSec(50))
 
         val monitor = runTest(topology, listOf(tenMinuteTask()), singleFailure, checkpointModel = checkpointModel)
 
@@ -708,7 +709,7 @@ class FailuresAndCheckpointingTest {
     @Test
     fun `delays are reported from the moment they occur`() {
         val failureModel = InlineTraceBasedFailureSpec(listOf(FailureSpec(TimeDelta.ofSec(330), TimeDelta.ofMin(5), 1.0)), repeat = false)
-        val checkpointModel = CheckpointModelSpec(interval = TimeDelta.ofSec(50), duration = TimeDelta.ofSec(1))
+        val checkpointModel = StaticCheckpointSpec(interval = TimeDelta.ofSec(50), duration = TimeDelta.ofSec(1))
 
         val monitor = runTest(topology, listOf(tenMinuteTask()), failureModel, checkpointModel = checkpointModel)
 

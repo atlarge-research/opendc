@@ -293,9 +293,6 @@ public class SimTask(
             workload as? ChainWorkload
                 ?: ChainWorkload(
                     ArrayList(listOf(workload)),
-                    workload.checkpointInterval(),
-                    workload.checkpointDuration(),
-                    workload.checkpointIntervalScaling(),
                 )
 
         // The machine calls the callback once, when the workload stops. This can happen before startWorkload returns,

@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import org.opendc.simulator.compute.machine.SimMachine;
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy;
 import org.opendc.simulator.compute.workload.Workload;
 import org.opendc.simulator.compute.workload.WorkloadNode;
 import org.opendc.simulator.compute.workload.trace.scaling.ScalingPolicy;
@@ -33,9 +34,7 @@ import org.opendc.simulator.core.ResourceType;
 import org.opendc.simulator.flow.graph.FlowSupplier;
 
 public class TraceWorkload implements Workload {
-    private final long checkpointInterval;
-    private final long checkpointDuration;
-    private final double checkpointIntervalScaling;
+    private final CheckpointStrategy checkpointStrategy;
     private final double maxCpuDemand;
     private final double maxGpuDemand;
     private final int maxGpuMemoryDemand;
@@ -76,9 +75,7 @@ public class TraceWorkload implements Workload {
             int[] gpuMemoryUsages,
             double maxCpuDemand,
             double maxGpuDemand,
-            long checkpointInterval,
-            long checkpointDuration,
-            double checkpointIntervalScaling,
+            CheckpointStrategy checkpointStrategy,
             ScalingPolicy scalingPolicy,
             int taskId,
             boolean[] usedResourceTypes) {
@@ -89,9 +86,7 @@ public class TraceWorkload implements Workload {
 
         this.length = durations.length;
 
-        this.checkpointInterval = checkpointInterval;
-        this.checkpointDuration = checkpointDuration;
-        this.checkpointIntervalScaling = checkpointIntervalScaling;
+        this.checkpointStrategy = checkpointStrategy;
         this.scalingPolicy = scalingPolicy;
         this.taskId = taskId;
 
@@ -152,18 +147,8 @@ public class TraceWorkload implements Workload {
     }
 
     @Override
-    public long checkpointInterval() {
-        return checkpointInterval;
-    }
-
-    @Override
-    public long checkpointDuration() {
-        return checkpointDuration;
-    }
-
-    @Override
-    public double checkpointIntervalScaling() {
-        return checkpointIntervalScaling;
+    public CheckpointStrategy checkpointStrategy() {
+        return checkpointStrategy;
     }
 
     public double getMaxCpuDemand() {
@@ -201,23 +186,19 @@ public class TraceWorkload implements Workload {
     }
 
     public static EfficientBuilder efficientBuilder(
-            long checkpointInterval,
-            long checkpointDuration,
-            double checkpointIntervalScaling,
+            CheckpointStrategy checkpointStrategy,
             ScalingPolicy scalingPolicy,
             int taskId,
             int numFragments) {
         return new EfficientBuilder(
-                checkpointInterval, checkpointDuration, checkpointIntervalScaling, scalingPolicy, taskId, numFragments);
+                checkpointStrategy, scalingPolicy, taskId, numFragments);
     }
 
     public static Builder builder(
-            long checkpointInterval,
-            long checkpointDuration,
-            double checkpointIntervalScaling,
+            CheckpointStrategy checkpointStrategy,
             ScalingPolicy scalingPolicy,
             int taskId) {
-        return new Builder(checkpointInterval, checkpointDuration, checkpointIntervalScaling, scalingPolicy, taskId);
+        return new Builder(checkpointStrategy, scalingPolicy, taskId);
     }
 
     public int getStartingIndex() {
@@ -231,9 +212,7 @@ public class TraceWorkload implements Workload {
     public static final class Builder {
         private static final int INITIAL_CAPACITY = 8;
 
-        private final long checkpointInterval;
-        private final long checkpointDuration;
-        private final double checkpointIntervalScaling;
+        private final CheckpointStrategy checkpointStrategy;
         private final ScalingPolicy scalingPolicy;
         private final int taskId;
         private final boolean[] usedResourceTypes = new boolean[ResourceType.values().length];
@@ -251,14 +230,10 @@ public class TraceWorkload implements Workload {
          * Construct a new {@link Builder} instance.
          */
         private Builder(
-                long checkpointInterval,
-                long checkpointDuration,
-                double checkpointIntervalScaling,
+                CheckpointStrategy checkpointStrategy,
                 ScalingPolicy scalingPolicy,
                 int taskId) {
-            this.checkpointInterval = checkpointInterval;
-            this.checkpointDuration = checkpointDuration;
-            this.checkpointIntervalScaling = checkpointIntervalScaling;
+            this.checkpointStrategy = checkpointStrategy;
             this.scalingPolicy = scalingPolicy;
             this.taskId = taskId;
 
@@ -336,9 +311,7 @@ public class TraceWorkload implements Workload {
                     gpuMemoryUsage_array,
                     maxCpuDemand,
                     maxGpuDemand,
-                    this.checkpointInterval,
-                    this.checkpointDuration,
-                    this.checkpointIntervalScaling,
+                    this.checkpointStrategy,
                     this.scalingPolicy,
                     this.taskId,
                     this.usedResourceTypes);
@@ -346,9 +319,7 @@ public class TraceWorkload implements Workload {
     }
 
     public static final class EfficientBuilder {
-        private final long checkpointInterval;
-        private final long checkpointDuration;
-        private final double checkpointIntervalScaling;
+        private final CheckpointStrategy checkpointStrategy;
         private final ScalingPolicy scalingPolicy;
         private final int taskId;
         private final boolean[] usedResourceTypes = new boolean[ResourceType.values().length];
@@ -368,15 +339,11 @@ public class TraceWorkload implements Workload {
          * Construct a new {@link Builder} instance.
          */
         private EfficientBuilder(
-                long checkpointInterval,
-                long checkpointDuration,
-                double checkpointIntervalScaling,
+                CheckpointStrategy checkpointStrategy,
                 ScalingPolicy scalingPolicy,
                 int taskId,
                 int numFragments) {
-            this.checkpointInterval = checkpointInterval;
-            this.checkpointDuration = checkpointDuration;
-            this.checkpointIntervalScaling = checkpointIntervalScaling;
+            this.checkpointStrategy = checkpointStrategy;
             this.scalingPolicy = scalingPolicy;
             this.taskId = taskId;
 
@@ -437,9 +404,7 @@ public class TraceWorkload implements Workload {
                     gpuMemoryUsages,
                     maxCpuDemand,
                     maxGpuDemand,
-                    this.checkpointInterval,
-                    this.checkpointDuration,
-                    this.checkpointIntervalScaling,
+                    this.checkpointStrategy,
                     this.scalingPolicy,
                     this.taskId,
                     this.usedResourceTypes);

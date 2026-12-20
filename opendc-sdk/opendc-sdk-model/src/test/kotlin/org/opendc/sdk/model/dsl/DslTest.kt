@@ -27,6 +27,7 @@ import org.opendc.common.units.DataSize
 import org.opendc.common.units.Frequency
 import org.opendc.common.units.Power
 import org.opendc.common.units.TimeDelta
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
 import org.opendc.sdk.model.experiment.ExperimentSpec
 import org.opendc.sdk.model.failure.NoFailureSpec
 import org.opendc.sdk.model.failure.TraceBasedFailureSpec
@@ -237,7 +238,7 @@ class DslTest {
                         PrefabAllocationPolicySpec(SchedulerPrefabSpec.Mem),
                         PrefabAllocationPolicySpec(SchedulerPrefabSpec.CoreMem),
                     ),
-                failureModels = setOf(NoFailureSpec), maxNumFailures = setOf(5, 10), checkpointModels = setOf(null),
+                failureModels = setOf(NoFailureSpec), maxNumFailures = setOf(5, 10), checkpointModels = setOf(NoCheckpointSpec),
                 exportModels = setOf(ExportSpec()), runs = 5, initialSeed = 1, name = "sweep",
             )
         assertEquals(expected, built)

@@ -22,10 +22,20 @@
 
 package org.opendc.sdk.model.checkpoint
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.opendc.common.units.TimeDelta
 import org.opendc.sdk.model.validation.Validatable
 import org.opendc.sdk.model.validation.ValidationIssue
+
+@Serializable
+public sealed interface CheckpointModelSpec : Validatable {
+    override fun validate(): List<ValidationIssue> = emptyList()
+}
+
+@Serializable
+@SerialName("none")
+public data object NoCheckpointSpec : CheckpointModelSpec
 
 /**
  * Configuration for periodic checkpointing of running tasks.
@@ -37,15 +47,51 @@ import org.opendc.sdk.model.validation.ValidationIssue
  * @property intervalScaling Multiplier applied to [interval] after each checkpoint.
  */
 @Serializable
-public data class CheckpointModelSpec(
+@SerialName("static")
+public data class StaticCheckpointSpec(
     public val interval: TimeDelta = TimeDelta.ofHours(1),
     public val duration: TimeDelta = TimeDelta.ofMin(5),
     public val intervalScaling: Double = 1.0,
-) : Validatable {
+) : CheckpointModelSpec {
     override fun validate(): List<ValidationIssue> =
         buildList {
             if (interval.value <= 0.0) add(ValidationIssue("interval", "must be greater than zero"))
             if (duration.value <= 0.0) add(ValidationIssue("duration", "must be greater than zero"))
             if (intervalScaling <= 0.0) add(ValidationIssue("intervalScaling", "must be greater than zero"))
+        }
+}
+
+@Serializable
+public enum class AdaptiveModel {
+    @SerialName("young")
+    YOUNG,
+    @SerialName("daly")
+    DALY
+}
+
+@Serializable
+@SerialName("adaptive")
+public data class AdaptiveCheckpointSpec(
+    public val model: AdaptiveModel = AdaptiveModel.YOUNG,
+    public val duration: TimeDelta = TimeDelta.ofMin(5),
+    public val windowSize: TimeDelta = TimeDelta.ofHours(12),
+    public val priorMtbf: TimeDelta = TimeDelta.ofHours(6),
+    public val minInterval: TimeDelta = TimeDelta.ofMin(1),
+    public val maxInterval: TimeDelta = TimeDelta.ofHours(12),
+) : CheckpointModelSpec {
+    override fun validate(): List<ValidationIssue> =
+        buildList {
+            if (duration.value <= 0.0) add(ValidationIssue("duration", "must be greater than zero"))
+            if (windowSize.value <= 0.0) add(ValidationIssue("windowSize", "must be greater than zero"))
+            if (priorMtbf.value <= 0.0) add(ValidationIssue("priorMtbf", "must be greater than zero"))
+            if (minInterval.value <= 0.0) add(ValidationIssue("minInterval", "must be greater than zero"))
+            if (maxInterval.value <= 0.0) add(ValidationIssue("maxInterval", "must be greater than zero"))
+
+            // If necessary it can be incremented in HostFailureTracker
+            if (windowSize.toMsLong() > TimeDelta.ofDays(7).toMsLong())
+                add(ValidationIssue("windowSize", "must be <= 7 days (tracker limit)"))
+
+            if (minInterval.toMsLong() > maxInterval.toMsLong())
+                add(ValidationIssue("minInterval", "must be <= maxInterval"))
         }
 }

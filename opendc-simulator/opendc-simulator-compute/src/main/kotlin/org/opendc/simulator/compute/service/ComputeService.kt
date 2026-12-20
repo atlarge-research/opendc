@@ -62,6 +62,7 @@ public class ComputeService(
     private val scheduler: ComputeScheduler,
     quantum: Duration = Duration.ofMillis(1),
     private val maxNumFailures: Int = 10,
+    public val failureTracker: HostFailureTracker,
 ) : AutoCloseable, CarbonReceiver {
     // ==================================================================================
     // Fields
@@ -250,6 +251,7 @@ public class ComputeService(
 
         if (host.state == HostState.UP) {
             availableHosts.add(host)
+            failureTracker.recordHostActive(clock.millis(), host)
         }
 
         scheduler.addHost(host)
@@ -262,6 +264,7 @@ public class ComputeService(
     public fun removeHost(host: SimHost) {
         if (_hosts.remove(host)) {
             availableHosts.remove(host)
+            failureTracker.recordHostFail(clock.millis(), host)
             scheduler.removeHost(host)
             host.removeListener(hostListener)
         }

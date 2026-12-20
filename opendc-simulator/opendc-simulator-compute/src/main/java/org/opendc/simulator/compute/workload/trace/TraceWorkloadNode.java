@@ -26,6 +26,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy;
 import org.opendc.simulator.compute.workload.VirtualMachineNode;
 import org.opendc.simulator.compute.workload.WorkloadNode;
 import org.opendc.simulator.compute.workload.trace.scaling.ScalingPolicy;
@@ -90,18 +92,8 @@ public class TraceWorkloadNode extends WorkloadNode implements FlowConsumer {
     }
 
     @Override
-    public long getCheckpointInterval() {
-        return 0;
-    }
-
-    @Override
-    public long getCheckpointDuration() {
-        return 0;
-    }
-
-    @Override
-    public double getCheckpointIntervalScaling() {
-        return 0;
+    public CheckpointStrategy getCheckpointStrategy() {
+        return workload.checkpointStrategy();
     }
 
     public long getFailureDelay() {
@@ -120,7 +112,10 @@ public class TraceWorkloadNode extends WorkloadNode implements FlowConsumer {
         super(((FlowNode) supplier).getEngine());
 
         this.workload = workload;
-        this.checkpointDuration = workload.checkpointDuration();
+        // We assume checkpointDuration does not change over time
+        // This might change in the future in which case we would need to change TraceWorkloadNode
+        CheckpointStrategy strategy = workload.checkpointStrategy();
+        this.checkpointDuration = strategy != null ? strategy.checkpointDuration() : 0L;
         this.scalingPolicy = workload.getScalingPolicy();
         this.taskId = workload.getTaskId();
 

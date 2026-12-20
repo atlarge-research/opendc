@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 import org.opendc.simulator.compute.ComputeResource;
 import org.opendc.simulator.compute.machine.PerformanceCounters;
 import org.opendc.simulator.compute.machine.SimMachine;
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy;
 import org.opendc.simulator.core.ResourceType;
 import org.opendc.simulator.flow.graph.FlowEdge;
 import org.opendc.simulator.flow.graph.FlowNode;
@@ -61,9 +62,6 @@ public final class VirtualMachineNode extends WorkloadNode implements FlowSuppli
     private final PerformanceCounters[] resourcePerformanceCounters =
             new PerformanceCounters[ResourceType.values().length];
 
-    private final long checkpointInterval;
-    private final long checkpointDuration;
-    private final double checkpointIntervalScaling;
     private CheckpointNode checkpointNode;
 
     private final ChainWorkload snapshot;
@@ -94,18 +92,11 @@ public final class VirtualMachineNode extends WorkloadNode implements FlowSuppli
     }
 
     @Override
-    public long getCheckpointInterval() {
-        return checkpointInterval;
-    }
-
-    @Override
-    public long getCheckpointDuration() {
-        return checkpointDuration;
-    }
-
-    @Override
-    public double getCheckpointIntervalScaling() {
-        return checkpointIntervalScaling;
+    public CheckpointStrategy getCheckpointStrategy() {
+        if (activeWorkload != null) {
+            return activeWorkload.getCheckpointStrategy();
+        }
+        return null;
     }
 
     public PerformanceCounters getCpuPerformanceCounters() {
@@ -128,15 +119,10 @@ public final class VirtualMachineNode extends WorkloadNode implements FlowSuppli
         new FlowEdge(this, supplier);
 
         this.workloads = new LinkedList<>(workload.workloads());
-        this.checkpointInterval = workload.checkpointInterval();
-        this.checkpointDuration = workload.checkpointDuration();
-        this.checkpointIntervalScaling = workload.checkpointIntervalScaling();
 
         this.lastUpdate = clock.millis();
 
-        if (checkpointInterval > 0) {
-            this.createCheckpointNode();
-        }
+        this.createCheckpointNode();
 
         this.workloadIndex = -1;
         this.usedResourceTypes.add(supplier.getSupplierResourceType());
@@ -171,15 +157,10 @@ public final class VirtualMachineNode extends WorkloadNode implements FlowSuppli
         }
 
         this.workloads = new LinkedList<>(workload.workloads());
-        this.checkpointInterval = workload.checkpointInterval();
-        this.checkpointDuration = workload.checkpointDuration();
-        this.checkpointIntervalScaling = workload.checkpointIntervalScaling();
 
         this.lastUpdate = clock.millis();
 
-        if (checkpointInterval > 0) {
-            this.createCheckpointNode();
-        }
+        this.createCheckpointNode();
 
         this.workloadIndex = -1;
         this.completion = completion;
@@ -198,11 +179,8 @@ public final class VirtualMachineNode extends WorkloadNode implements FlowSuppli
         }
 
         // Create and start a checkpoint node if initiated
-        if (checkpointInterval > 0) {
-            this.checkpointNode.start();
-        }
-
         this.activeWorkload = this.getNextWorkload().startWorkload(this);
+        this.checkpointNode.start();
     }
 
     public void updateCounters(long now) {

@@ -24,6 +24,7 @@ package org.opendc.sdk.runner.provision
 
 import org.opendc.simulator.compute.scheduler.ComputeScheduler
 import org.opendc.simulator.compute.service.ComputeService
+import org.opendc.simulator.compute.service.HostFailureTracker
 import java.time.Duration
 
 /**
@@ -38,6 +39,7 @@ public class ComputeServiceProvisioningStep(
     private val scheduler: (ProvisioningContext) -> ComputeScheduler,
     private val schedulingQuantum: Duration,
     private val maxNumFailures: Int,
+    private val failureTracker: HostFailureTracker,
 ) : ProvisioningStep {
     override fun apply(ctx: ProvisioningContext): AutoCloseable {
         val service =
@@ -46,6 +48,7 @@ public class ComputeServiceProvisioningStep(
                 scheduler(ctx),
                 quantum = schedulingQuantum,
                 maxNumFailures = maxNumFailures,
+                failureTracker = failureTracker,
             )
         ctx.registry.register(serviceDomain, ComputeService::class.java, service)
 

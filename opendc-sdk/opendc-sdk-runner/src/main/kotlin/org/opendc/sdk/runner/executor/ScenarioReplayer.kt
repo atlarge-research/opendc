@@ -63,7 +63,7 @@ public suspend fun ComputeService.replay(
     submitImmediately: Boolean = false,
 ) {
     println("Starting replay")
-    val engineFailure = failureModel?.toEngine(coroutineContext, clock, this, Random(seed), resolve!!)
+    val engineFailure = failureModel?.toEngine(coroutineContext, failureTracker, clock, this, Random(seed), resolve!!)
     try {
         coroutineScope {
             engineFailure?.start()

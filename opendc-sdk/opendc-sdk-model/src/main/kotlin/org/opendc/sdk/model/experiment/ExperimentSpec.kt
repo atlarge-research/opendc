@@ -24,6 +24,7 @@ package org.opendc.sdk.model.experiment
 
 import kotlinx.serialization.Serializable
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
 import org.opendc.sdk.model.failure.FailureModelSpec
 import org.opendc.sdk.model.failure.NoFailureSpec
 import org.opendc.sdk.model.scenario.ScenarioSpec
@@ -57,7 +58,7 @@ public data class ExperimentSpec(
     public val allocationPolicies: Set<AllocationPolicySpec> = setOf(PrefabAllocationPolicySpec()),
     public val failureModels: Set<FailureModelSpec> = setOf(NoFailureSpec),
     public val maxNumFailures: Set<Int> = setOf(10),
-    public val checkpointModels: Set<CheckpointModelSpec?> = setOf(null),
+    public val checkpointModels: Set<CheckpointModelSpec> = setOf(NoCheckpointSpec),
     public val exportModels: Set<ExportSpec> = setOf(ExportSpec()),
     public val runs: Int = 1,
     public val initialSeed: Long = 0,
@@ -75,7 +76,7 @@ public data class ExperimentSpec(
             addAll(allocationPolicies.validateEach("allocationPolicies"))
             addAll(exportModels.validateEach("exportModels"))
             addAll(failureModels.validateEach("failureModels"))
-            addAll(checkpointModels.filterNotNull().validateEach("checkpointModels"))
+            addAll(checkpointModels.validateEach("checkpointModels"))
             maxNumFailures.forEach { if (it < 1) add(ValidationIssue("maxNumFailures", "must be >= 1")) }
         }
 }

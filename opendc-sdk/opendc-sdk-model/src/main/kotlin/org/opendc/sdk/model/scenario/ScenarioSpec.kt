@@ -24,6 +24,7 @@ package org.opendc.sdk.model.scenario
 
 import kotlinx.serialization.Serializable
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
 import org.opendc.sdk.model.failure.FailureModelSpec
 import org.opendc.sdk.model.failure.NoFailureSpec
 import org.opendc.sdk.model.scheduler.AllocationPolicySpec
@@ -56,7 +57,7 @@ public data class ScenarioSpec(
     public val allocationPolicy: AllocationPolicySpec,
     public val exportModel: ExportSpec = ExportSpec(),
     public val failureModel: FailureModelSpec = NoFailureSpec,
-    public val checkpointModel: CheckpointModelSpec? = null,
+    public val checkpointModel: CheckpointModelSpec = NoCheckpointSpec,
     public val maxNumFailures: Int = 10,
     public val seed: Long = 0,
     public val id: Int = -1,
@@ -71,6 +72,6 @@ public data class ScenarioSpec(
             addAll(allocationPolicy.validate().prefixed("allocationPolicy"))
             addAll(exportModel.validate().prefixed("exportModel"))
             addAll(failureModel.validate().prefixed("failureModel"))
-            checkpointModel?.let { addAll(it.validate().prefixed("checkpointModel")) }
+            addAll(checkpointModel.validate().prefixed("checkpointModel"))
         }
 }

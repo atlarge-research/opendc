@@ -49,6 +49,7 @@ import org.opendc.simulator.compute.carbon.CarbonReceiver
 import org.opendc.simulator.compute.scheduler.ComputeScheduler
 import org.opendc.simulator.compute.scheduler.FilterScheduler
 import org.opendc.simulator.compute.service.ComputeService
+import org.opendc.simulator.compute.service.HostFailureTracker
 import org.opendc.simulator.kotlin.SimulationCoroutineScope
 import org.opendc.simulator.kotlin.runSimulation
 import java.nio.file.Path
@@ -97,9 +98,10 @@ private class ScenarioRun(
 ) {
     private val clock: InstantSource get() = sim.timeSource
     private val service: ComputeService get() = engine.resolve(ComputeService::class.java)
+    private val failureTracker: HostFailureTracker = HostFailureTracker()
 
     suspend fun execute(): RunResult {
-        val workload = scenario.workload.toSimTasks(scenario.checkpointModel, resources::resolve)
+        val workload = scenario.workload.toSimTasks(failureTracker, scenario.checkpointModel, resources::resolve)
 
         // TODO: Link this properly
         val numHosts = scenario.topology.datacenters!!.flatMap { dc -> dc.clusters.flatMap { it.hosts } }.sumOf { it.count }
@@ -125,6 +127,7 @@ private class ScenarioRun(
                 SERVICE_DOMAIN,
                 { it.createScheduler(numHosts) },
                 maxNumFailures = scenario.maxNumFailures,
+                failureTracker = failureTracker,
             ),
             setupHosts(SERVICE_DOMAIN, topology, startTime, resolve),
         )

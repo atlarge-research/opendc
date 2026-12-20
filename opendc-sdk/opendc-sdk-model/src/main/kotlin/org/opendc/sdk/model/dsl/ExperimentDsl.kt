@@ -23,6 +23,7 @@
 package org.opendc.sdk.model.dsl
 
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
 import org.opendc.sdk.model.experiment.ExperimentSpec
 import org.opendc.sdk.model.failure.FailureModelSpec
 import org.opendc.sdk.model.failure.NoFailureSpec
@@ -55,7 +56,7 @@ public class ExperimentBuilder {
     private val allocationPolicies = mutableSetOf<AllocationPolicySpec>()
     private val failureModels = mutableSetOf<FailureModelSpec>()
     private val exportModels = mutableSetOf<ExportSpec>()
-    private val checkpointModels = mutableSetOf<CheckpointModelSpec?>()
+    private val checkpointModels = mutableSetOf<CheckpointModelSpec>()
     private val maxNumFailures = mutableSetOf<Int>()
 
     /** The number of independent repetitions per scenario. */
@@ -95,7 +96,7 @@ public class ExperimentBuilder {
         exportModels += model
     }
 
-    public fun checkpointModel(model: CheckpointModelSpec?) {
+    public fun checkpointModel(model: CheckpointModelSpec) {
         checkpointModels += model
     }
 
@@ -110,7 +111,7 @@ public class ExperimentBuilder {
             allocationPolicies = allocationPolicies.ifEmpty { setOf(PrefabAllocationPolicySpec()) }.toSet(),
             failureModels = failureModels.ifEmpty { setOf(NoFailureSpec) }.toSet(),
             maxNumFailures = maxNumFailures.ifEmpty { setOf(10) }.toSet(),
-            checkpointModels = checkpointModels.ifEmpty { setOf(null) }.toSet(),
+            checkpointModels = checkpointModels.ifEmpty { setOf(NoCheckpointSpec) }.toSet(),
             exportModels = exportModels.ifEmpty { setOf(ExportSpec()) }.toSet(),
             runs = runs,
             initialSeed = initialSeed,
@@ -132,7 +133,7 @@ public class ScenarioBuilder {
     public var failureModel: FailureModelSpec = NoFailureSpec
 
     /** Optional checkpointing configuration for tasks. */
-    public var checkpointModel: CheckpointModelSpec? = null
+    public var checkpointModel: CheckpointModelSpec = NoCheckpointSpec
 
     /** The maximum number of failures a task may survive before it is terminated. */
     public var maxNumFailures: Int = 10

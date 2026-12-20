@@ -22,6 +22,7 @@
 
 package org.opendc.simulator.compute.workload;
 
+import org.opendc.simulator.compute.workload.checkpoint.CheckpointStrategy;
 import org.opendc.simulator.flow.engine.FlowEngine;
 import org.opendc.simulator.flow.graph.FlowConsumer;
 import org.opendc.simulator.flow.graph.FlowNode;
@@ -57,9 +58,5 @@ public abstract class WorkloadNode extends FlowNode implements FlowConsumer {
 
     public abstract void createCheckpointNode();
 
-    public abstract long getCheckpointInterval();
-
-    public abstract long getCheckpointDuration();
-
-    public abstract double getCheckpointIntervalScaling();
+    public abstract CheckpointStrategy getCheckpointStrategy();
 }

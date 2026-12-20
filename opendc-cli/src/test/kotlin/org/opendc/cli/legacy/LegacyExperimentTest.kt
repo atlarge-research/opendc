@@ -38,6 +38,8 @@ import org.opendc.common.units.Power
 import org.opendc.common.units.TimeDelta
 import org.opendc.sdk.model.carbon.TraceBasedCarbonSpec
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.experiment.ExperimentSpec
 import org.opendc.sdk.model.failure.CustomFailureSpec
 import org.opendc.sdk.model.failure.ExponentialDistributionSpec
@@ -305,10 +307,10 @@ class LegacyExperimentTest {
     fun `checkpoint models keep their milliseconds`() {
         val checkpoints = load(FEATURES).checkpointModels
 
-        assertContains(checkpoints, null)
+        assertContains(checkpoints, NoCheckpointSpec)
         assertContains(
             checkpoints,
-            CheckpointModelSpec(interval = TimeDelta.ofHours(1), duration = TimeDelta.ofMin(5), intervalScaling = 1.5),
+            StaticCheckpointSpec(interval = TimeDelta.ofHours(1), duration = TimeDelta.ofMin(5), intervalScaling = 1.5),
         )
     }
 

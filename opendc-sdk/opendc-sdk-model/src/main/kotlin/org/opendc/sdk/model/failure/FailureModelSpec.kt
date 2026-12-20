@@ -126,3 +126,25 @@ public data class CustomFailureSpec(
             addAll(hostFraction.validate().prefixed("hostFraction"))
         }
 }
+
+@Serializable
+public data class PhaseSpec(
+    public val duration: TimeDelta = TimeDelta.ofHours(1),
+    public val failures: CustomFailureSpec
+) : Validatable {
+    override fun validate(): List<ValidationIssue> = 
+        buildList {
+            if (duration.value <= 0.0) add(ValidationIssue("duration", "must be greater than zero"))
+            addAll(failures.validate().prefixed("failures"))
+        }
+
+}
+
+@Serializable
+@SerialName("phased")
+public data class PhasedFailureSpec(
+    public val phases: List<PhaseSpec>,
+    public val repeat: Boolean = true,
+) : FailureModelSpec {
+    override fun validate(): List<ValidationIssue> = phases.flatMap { it.validate() }
+}

@@ -31,6 +31,7 @@ import org.opendc.common.units.Timestamp
 import org.opendc.sdk.model.carbon.CarbonIntensitySpec
 import org.opendc.sdk.model.carbon.InlineTraceBasedCarbonSpec
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.experiment.ExperimentSpec
 import org.opendc.sdk.model.failure.UniformDistributionSpec
 import org.opendc.sdk.model.failure.WeibullDistributionSpec
@@ -146,7 +147,7 @@ class ValidationTest {
 
     @Test
     fun `checkpoint model with non-positive interval reports interval`() {
-        val model = CheckpointModelSpec(interval = TimeDelta.zero)
+        val model = StaticCheckpointSpec(interval = TimeDelta.zero)
 
         val issues = assertDoesNotThrow { model.validate() }
 

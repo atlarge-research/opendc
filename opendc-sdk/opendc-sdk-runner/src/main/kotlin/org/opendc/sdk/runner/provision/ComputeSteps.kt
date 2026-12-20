@@ -30,6 +30,7 @@ import org.opendc.sdk.model.topology.ClusterSpec
 import org.opendc.sdk.model.topology.TopologySpec
 import org.opendc.sdk.runner.telemetry.MetricExporter
 import org.opendc.simulator.compute.scheduler.ComputeScheduler
+import org.opendc.simulator.compute.service.HostFailureTracker
 import java.nio.file.Path
 import java.time.Duration
 
@@ -45,8 +46,9 @@ public fun setupComputeService(
     scheduler: (ProvisioningContext) -> ComputeScheduler,
     schedulingQuantum: Duration = Duration.ofMillis(1),
     maxNumFailures: Int = 10,
+    failureTracker: HostFailureTracker,
 ): ProvisioningStep {
-    return ComputeServiceProvisioningStep(serviceDomain, scheduler, schedulingQuantum, maxNumFailures)
+    return ComputeServiceProvisioningStep(serviceDomain, scheduler, schedulingQuantum, maxNumFailures, failureTracker)
 }
 
 /**

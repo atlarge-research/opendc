@@ -22,7 +22,6 @@
 
 package org.opendc.sdk.runner.factory
 
-import org.opendc.common.units.TimeDelta
 import org.opendc.common.units.Timestamp
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
 import org.opendc.sdk.model.resource.ResourceReference
@@ -35,11 +34,13 @@ import org.opendc.sdk.model.workload.TraceWorkloadSpec
 import org.opendc.sdk.model.workload.WorkloadSpec
 import org.opendc.sdk.model.workload.loader.ComputeWorkloadLoader
 import org.opendc.sdk.model.workload.loader.EfficientWorkloadLoader
+import org.opendc.simulator.compute.service.HostFailureTracker
 import org.opendc.simulator.compute.task.SimTask
 import org.opendc.simulator.compute.workload.trace.TraceFragment
 import org.opendc.simulator.compute.workload.trace.scaling.NoDelayScaling
 import org.opendc.simulator.compute.workload.trace.scaling.PerfectScaling
 import org.opendc.simulator.core.ResourceType
+import toStrategy
 import java.nio.file.Path
 import java.util.ArrayDeque
 import java.util.Queue
@@ -53,31 +54,31 @@ import org.opendc.simulator.compute.workload.trace.scaling.ScalingPolicy as Engi
  * already handed off.
  */
 public fun WorkloadSpec.toSimTasks(
-    checkpoint: CheckpointModelSpec?,
+    failureTracker: HostFailureTracker,
+    checkpoint: CheckpointModelSpec,
     resolve: (ResourceReference) -> Path,
 ): Queue<SimTask> =
     when (this) {
-        is TraceWorkloadSpec -> loadTrace(resolve(source), checkpoint)
-        is EfficientTraceWorkloadSpec -> loadTrace(resolve(source), checkpoint)
+        is TraceWorkloadSpec -> loadTrace(resolve(source), failureTracker, checkpoint)
+        is EfficientTraceWorkloadSpec -> loadTrace(resolve(source), failureTracker, checkpoint)
         is InlineWorkloadSpec ->
             ArrayDeque(
                 tasks
                     .sortedBy { it.submissionTime.toMsLong() }
-                    .map { it.toSimTask(scalingPolicy.toEngine(), checkpoint) },
+                    .map { it.toSimTask(scalingPolicy.toEngine(), failureTracker, checkpoint) },
             )
     }
 
 public fun TraceWorkloadSpec.loadTrace(
     path: Path,
-    checkpoint: CheckpointModelSpec?,
+    failureTracker: HostFailureTracker,
+    checkpoint: CheckpointModelSpec,
 ): Queue<SimTask> =
     ArrayDeque(
         ComputeWorkloadLoader(
             path.toFile(),
             submissionTime,
-            checkpoint.interval(),
-            checkpoint.duration(),
-            checkpoint.scaling(),
+            checkpoint.toStrategy(failureTracker),
             scalingPolicy.toEngine(),
             deferAll,
         ).sampleByLoad(sampleFraction),
@@ -85,15 +86,14 @@ public fun TraceWorkloadSpec.loadTrace(
 
 public fun EfficientTraceWorkloadSpec.loadTrace(
     path: Path,
-    checkpoint: CheckpointModelSpec?,
+    failureTracker: HostFailureTracker,
+    checkpoint: CheckpointModelSpec,
 ): Queue<SimTask> =
     ArrayDeque(
         EfficientWorkloadLoader(
             path.toFile(),
             submissionTime,
-            checkpoint.interval(),
-            checkpoint.duration(),
-            checkpoint.scaling(),
+            checkpoint.toStrategy(failureTracker),
             scalingPolicy.toEngine(),
             deferAll,
         ).sampleByLoad(sampleFraction),
@@ -101,7 +101,8 @@ public fun EfficientTraceWorkloadSpec.loadTrace(
 
 public fun TaskSpec.toSimTask(
     scaling: EngineScalingPolicy,
-    checkpoint: CheckpointModelSpec?,
+    failureTracker: HostFailureTracker,
+    checkpoint: CheckpointModelSpec,
 ): SimTask {
     val engineFragments =
         ArrayList(
@@ -141,9 +142,7 @@ public fun TaskSpec.toSimTask(
             gpuMemoryUsagesArray,
             maxCpuUsage,
             maxGpuUsage,
-            checkpoint.interval().toMsLong(),
-            checkpoint.duration().toMsLong(),
-            checkpoint.scaling(),
+            checkpoint.toStrategy(failureTracker),
             scaling,
             id,
             usedResources,
@@ -171,9 +170,3 @@ private fun ScalingPolicySpec.toEngine(): EngineScalingPolicy =
         ScalingPolicySpec.NoDelay -> NoDelayScaling()
         ScalingPolicySpec.Perfect -> PerfectScaling()
     }
-
-private fun CheckpointModelSpec?.interval(): TimeDelta = this?.interval ?: TimeDelta.zero
-
-private fun CheckpointModelSpec?.duration(): TimeDelta = this?.duration ?: TimeDelta.zero
-
-private fun CheckpointModelSpec?.scaling(): Double = this?.intervalScaling ?: 1.0

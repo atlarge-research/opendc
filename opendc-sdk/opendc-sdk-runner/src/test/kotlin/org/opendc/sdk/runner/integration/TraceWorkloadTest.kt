@@ -28,6 +28,7 @@ import org.junit.jupiter.api.assertAll
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.dsl.experiment
 import org.opendc.sdk.model.dsl.filterScheduler
 import org.opendc.sdk.model.dsl.gib
@@ -110,7 +111,7 @@ class TraceWorkloadTest {
                     topology(datacenter())
                     workload(traceWorkload("bitbrains-small"))
                     exportModel = ExportSpec(exportInterval = 1.hours, printFrequency = null)
-                    checkpointModel = CheckpointModelSpec()
+                    checkpointModel = StaticCheckpointSpec()
                 },
             )
 

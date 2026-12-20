@@ -38,6 +38,8 @@ import org.opendc.sdk.model.carbon.CarbonModelSpec
 import org.opendc.sdk.model.carbon.InlineTraceBasedCarbonSpec
 import org.opendc.sdk.model.carbon.TraceBasedCarbonSpec
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.dsl.experiment
 import org.opendc.sdk.model.dsl.filterScheduler
 import org.opendc.sdk.model.dsl.minutes
@@ -162,8 +164,8 @@ class RoundTripTest {
                 failureModel(PrefabFailureSpec(FailurePrefabSpec.G5k06Exp))
                 failureModel(NoFailureSpec)
                 exportModel(ExportSpec())
-                checkpointModel(CheckpointModelSpec())
-                checkpointModel(null)
+                checkpointModel(StaticCheckpointSpec())
+                checkpointModel(NoCheckpointSpec)
                 maxNumFailures(5)
                 maxNumFailures(10)
             }
@@ -211,7 +213,7 @@ class RoundTripTest {
                         duration = ConstantDistributionSpec(value = 300.0),
                         hostFraction = UniformDistributionSpec(upper = 0.5, lower = 0.1),
                     )
-                checkpointModel = CheckpointModelSpec()
+                checkpointModel = StaticCheckpointSpec()
             }
 
         val text = SdkJson.encodeToString(builtScenario)

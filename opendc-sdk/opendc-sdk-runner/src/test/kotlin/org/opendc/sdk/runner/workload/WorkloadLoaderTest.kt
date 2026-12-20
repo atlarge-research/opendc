@@ -26,12 +26,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.resource.NamedReference
 import org.opendc.sdk.model.workload.EfficientTraceWorkloadSpec
 import org.opendc.sdk.model.workload.TraceWorkloadSpec
 import org.opendc.sdk.runner.executor.ResourceScope
 import org.opendc.sdk.runner.factory.loadTrace
 import org.opendc.sdk.runner.provision.FileSystemResourceProvisioner
+import org.opendc.simulator.compute.service.HostFailureTracker
 import org.opendc.simulator.compute.task.SimTask
 import org.opendc.simulator.compute.workload.trace.TraceWorkload
 import java.nio.file.Path
@@ -57,13 +59,14 @@ class WorkloadLoaderTest {
                 sampleFraction = 1.0,
             )
 
-        val checkpointModelSpec = CheckpointModelSpec()
+        val checkpointModelSpec = StaticCheckpointSpec()
+        val failureTracker = HostFailureTracker()
 
         val resourcePath = resourceScope.resolve(workloadSpec.source)
-        val workload = workloadSpec.loadTrace(resourcePath, checkpointModelSpec).toList()
+        val workload = workloadSpec.loadTrace(resourcePath, failureTracker, checkpointModelSpec).toList()
 
         val efficientResourcePath = resourceScope.resolve(efficientWorkloadSpec.source)
-        val efficientWorkload = efficientWorkloadSpec.loadTrace(efficientResourcePath, checkpointModelSpec).toList()
+        val efficientWorkload = efficientWorkloadSpec.loadTrace(efficientResourcePath, failureTracker, checkpointModelSpec).toList()
 
         assertTrue(workload.isNotEmpty(), "The workload should not be empty")
         assertEquals(workload.size, efficientWorkload.size, "The two loaders should return the same number of tasks")

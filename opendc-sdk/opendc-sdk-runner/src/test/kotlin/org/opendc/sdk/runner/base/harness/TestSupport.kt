@@ -33,6 +33,8 @@ import org.opendc.sdk.model.carbon.CarbonIntensitySpec
 import org.opendc.sdk.model.carbon.CarbonModelSpec
 import org.opendc.sdk.model.carbon.InlineTraceBasedCarbonSpec
 import org.opendc.sdk.model.checkpoint.CheckpointModelSpec
+import org.opendc.sdk.model.checkpoint.NoCheckpointSpec
+import org.opendc.sdk.model.checkpoint.StaticCheckpointSpec
 import org.opendc.sdk.model.failure.FailureModelSpec
 import org.opendc.sdk.model.failure.FailureSpec
 import org.opendc.sdk.model.failure.InlineTraceBasedFailureSpec
@@ -166,7 +168,7 @@ internal val singleFailure =
     InlineTraceBasedFailureSpec(listOf(FailureSpec(TimeDelta.ofMin(5), TimeDelta.ofMin(5), 1.0)), repeat = false)
 
 /** Makes a 1 s snapshot after every minute of work. */
-internal val checkpointEveryMinute = CheckpointModelSpec(interval = TimeDelta.ofMin(1), duration = TimeDelta.ofSec(1))
+internal val checkpointEveryMinute = StaticCheckpointSpec(interval = TimeDelta.ofMin(1), duration = TimeDelta.ofSec(1))
 
 /** The energy in J used when drawing [power] W for [time] ms. */
 internal fun energy(
@@ -241,7 +243,7 @@ internal fun runTest(
     workload: List<TaskSpec>,
     failureModel: FailureModelSpec = NoFailureSpec,
     allocationPolicy: AllocationPolicySpec = defaultPolicy,
-    checkpointModel: CheckpointModelSpec? = null,
+    checkpointModel: CheckpointModelSpec = NoCheckpointSpec,
     scalingPolicy: ScalingPolicySpec = ScalingPolicySpec.NoDelay,
     exportInterval: TimeDelta = TimeDelta.ofMin(1),
 ): TestMetricExporter {
